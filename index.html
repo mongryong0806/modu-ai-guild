@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>모두의 AI · 모험가 길드 (AI 국민교실 · 정적 공개 데모)</title>
+<meta name="description" content="전 국민 참여형 AI 국민교실 1분 퀴즈, 24종 퀘스트 보드, Slice 3 평판·블라인드 검수 시뮬레이터 및 공통제안서 v1.3 요약">
+<meta property="og:title" content="모두의 AI · 모험가 길드 (AI 국민교실)">
+<meta property="og:description" content="외부 CDN 0건 · Zero-PII · 75문항 1분 퀴즈 및 24종 퀘스트 보드">
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --surface-2: #F0ECE3;
+    --border: #DDD5C7;
+    --text: #1F2421;
+    --muted: #565F5A;
+    --accent: #1D4ED8;
+    --accent-soft: #E8F0FE;
+    --ok: #15803D;
+    --ok-soft: #E8F8EE;
+    --warn: #B45309;
+    --warn-soft: #FEF3C7;
+    --err: #B91C1C;
+    --err-soft: #FEE2E2;
+    --font: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; overflow-x: hidden; }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .hdr-inner { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+  .rank-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 12px; font-weight: 700; border: 1px solid rgba(29,78,216,0.25);
+  }
+  nav.tabs { max-width: 1080px; margin: 14px auto 0; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab-btn {
+    padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+  main { max-width: 1080px; margin: 14px auto 40px; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; margin-bottom: 12px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 720px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .hdr-inner { align-items: flex-start; }
+  }
+  h2 { margin: 0 0 8px; font-size: 17px; }
+  h3 { margin: 0 0 6px; font-size: 15px; }
+  p { margin: 0 0 8px; font-size: 13.5px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); margin-right: 4px;
+  }
+  .badge-ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(21,128,61,0.3); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(180,83,9,0.3); }
+  .badge-err { background: var(--err-soft); color: var(--err); border-color: rgba(185,28,28,0.3); }
+  .btn {
+    padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent);
+    background: var(--accent); color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn-sub { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-family: var(--font); font-size: 13px;
+  }
+  label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+  .row-gap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; margin: 6px 0; padding: 9px 12px;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-size: 13px; cursor: pointer;
+  }
+  .quiz-opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+  .quiz-opt.wrong { background: var(--err-soft); border-color: var(--err); color: var(--err); }
+  .no-copy { user-select: none; -webkit-user-select: none; }
+  .alert { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-top: 8px; }
+  .alert-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(21,128,61,0.3); }
+  .alert-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(180,83,9,0.3); }
+  .alert-err { background: var(--err-soft); color: var(--err); border: 1px solid rgba(185,28,28,0.3); }
+  .kpi { font-size: 22px; font-weight: 800; }
+  footer { max-width: 1080px; margin: 20px auto 32px; padding: 0 16px; color: var(--muted); font-size: 12px; }
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.48);
+    z-index: 50; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: var(--surface); border-radius: 12px; max-width: 560px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-inner">
+    <div>
+      <div class="brand">모두의 AI · 모험가 길드 (AI 국민교실)</div>
+      <div class="brand-sub">정적 공개 데모 · 외부 CDN 0건 · Zero-PII 클라이언트 보호 · 로컬 브라우저 저장</div>
+    </div>
+    <div class="rank-pill" id="rank-status">입문 대기 · 퀴즈 3문항 완료 시 F급</div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button type="button" class="tab-btn active" data-tab="quiz">① AI 국민교실 · 1분 퀴즈</button>
+  <button type="button" class="tab-btn" data-tab="board">② 퀘스트 보드 (24종)</button>
+  <button type="button" class="tab-btn" data-tab="slice3">③ Slice 3 평판 · 블라인드 검수</button>
+  <button type="button" class="tab-btn" data-tab="proposal">④ 공통제안서 v1.3 요약</button>
+</nav>
+
+<main>
+  <!-- TAB 1: QUIZ -->
+  <section class="panel active" id="panel-quiz">
+    <div class="card">
+      <h2>AI 국민교실 · 1분 온보딩 퀴즈 (75문항 풀)</h2>
+      <p class="muted">난이도 3단계(Lv.1 입문 25 · Lv.2 생활 실전 25 · Lv.3 AI 탐정 25) × 5대 테마 풀에서 3문항을 무작위 출제합니다. 모두 풀면 <strong>F급 모험가</strong>가 부여됩니다.</p>
+      <div class="row-gap" style="margin-top:8px;">
+        <div style="min-width:160px;">
+          <label for="quiz-lv">난이도 선택</label>
+          <select id="quiz-lv">
+            <option value="0">전체 (75문항)</option>
+            <option value="1">Lv.1 입문 (25문항)</option>
+            <option value="2">Lv.2 생활 실전 (25문항)</option>
+            <option value="3">Lv.3 AI 탐정 (25문항)</option>
+          </select>
+        </div>
+        <div style="padding-top:18px;">
+          <button type="button" class="btn" id="btn-new-quiz">새 3문항 시작</button>
+        </div>
+      </div>
+    </div>
+    <div id="quiz-container"></div>
+    <div id="quiz-result"></div>
+  </section>
+
+  <!-- TAB 2: QUEST BOARD -->
+  <section class="panel" id="panel-board">
+    <div class="card">
+      <h2>모험가 길드 퀘스트 보드 (시드 24종)</h2>
+      <p class="muted">참여 유형 배지(선착순 1명 / 다중 참여 / 상시·반복)를 확인하고 의뢰를 선택해 제보 체험(예시 70% 복붙 차단 <code>422</code> · Zero-PII <code>400</code>)을 진행할 수 있습니다.</p>
+      <div class="row-gap" style="margin-top:8px;">
+        <div style="flex:1;min-width:180px;">
+          <label for="q-search">검색</label>
+          <input type="text" id="q-search" placeholder="예: 사투리, 약국, 환각, 개인정보">
+        </div>
+        <div style="min-width:160px;">
+          <label for="q-cat">카테고리</label>
+          <select id="q-cat"><option value="ALL">전체 (24종)</option></select>
+        </div>
+        <div style="min-width:150px;">
+          <label for="q-mode">참여 유형</label>
+          <select id="q-mode">
+            <option value="ALL">전체 유형</option>
+            <option value="single_first">선착순 1명</option>
+            <option value="multi_cap">다중 참여</option>
+            <option value="open_repeat">상시·반복</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2" id="quest-grid"></div>
+  </section>
+
+  <!-- TAB 3: SLICE 3 SIMULATOR -->
+  <section class="panel" id="panel-slice3">
+    <div class="grid-2">
+      <div class="card">
+        <h2>축 A · B 평판 엔진 시뮬레이터</h2>
+        <p class="muted">영구 랭크(<code>F~S</code>, 강등 없음) + Beta Reputation <code>E(p)=(r+1)/(r+s+2)</code> 시간 감쇠 <code>&lambda;</code> + Glicko-2 <code>RD</code> / Dormant 유예·복귀</p>
+        <div class="grid-2" style="margin-top:10px;">
+          <div><label for="sim-xp">누적 XP</label><input type="number" id="sim-xp" value="550" min="0" max="5000"></div>
+          <div><label for="sim-r">긍정 증거 r</label><input type="number" id="sim-r" value="10" min="0" max="500"></div>
+          <div><label for="sim-s">부정 증거 s</label><input type="number" id="sim-s" value="2" min="0" max="500"></div>
+          <div><label for="sim-days">미활동 일수</label><input type="number" id="sim-days" value="30" min="0" max="365"></div>
+          <div><label for="sim-rd">초기 RD</label><input type="number" id="sim-rd" value="80" min="30" max="350"></div>
+          <div><label for="sim-rep">당일 동일 퀘스트 반복</label><input type="number" id="sim-rep" value="1" min="0" max="20"></div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn" id="btn-calc-rep">평판 계산 실행</button>
+        </div>
+        <div id="rep-out" class="alert alert-ok" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>3인 블라인드 교차 검수 · 담합 탐지</h2>
+        <p class="muted"><code>Trust Score &ge; 80</code> 활성 검수자 3인 합의(<code>2/3</code> 승인 / 불일치 에스컬레이션) 및 상호 반복 승인 담합 감지 데모</p>
+        <div class="grid-3" style="margin-top:10px;">
+          <div>
+            <label for="v1">검수자 1</label>
+            <select id="v1"><option value="APPROVE">APPROVE</option><option value="REJECT">REJECT</option><option value="ABSTAIN">ABSTAIN</option></select>
+          </div>
+          <div>
+            <label for="v2">검수자 2</label>
+            <select id="v2"><option value="APPROVE">APPROVE</option><option value="REJECT">REJECT</option><option value="ABSTAIN">ABSTAIN</option></select>
+          </div>
+          <div>
+            <label for="v3">검수자 3</label>
+            <select id="v3"><option value="REJECT">REJECT</option><option value="APPROVE">APPROVE</option><option value="ABSTAIN">ABSTAIN</option></select>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="coll-cnt">A↔B 상호 승인 횟수 (임계치: 3회 이상)</label>
+          <input type="number" id="coll-cnt" value="2" min="0" max="10">
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn" id="btn-run-review">블라인드 합의 판정</button>
+        </div>
+        <div id="review-out" class="alert alert-ok" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PROPOSAL v1.3 -->
+  <section class="panel" id="panel-proposal">
+    <div class="card">
+      <h2>2027 「모두의 AI · AI 국민교실」 공통제안서 v1.3 요약 (대외 공개용)</h2>
+      <p class="muted">전 국민이 생활 속 AI 오류·불편을 안전하게 제보하고, 검증된 품질 개선 데이터가 다시 공공·민간 AI 생태계로 환류되는 선순환 구조입니다.</p>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="card" style="margin:0;background:var(--surface-2);">
+          <div class="kpi" style="color:var(--accent);">1분</div>
+          <h3>AI 국민교실 온보딩</h3>
+          <p class="muted">75문항 3단계 퀴즈로 기초 소양을 익힌 뒤 부담 없이 참여(F급 부여).</p>
+        </div>
+        <div class="card" style="margin:0;background:var(--surface-2);">
+          <div class="kpi" style="color:var(--ok);">0건</div>
+          <h3>Zero-PII 원칙</h3>
+          <p class="muted">주민번호·휴대전화·계좌·이메일 입력 시 저장 없이 즉시 <code>400 BLOCK</code>.</p>
+        </div>
+        <div class="card" style="margin:0;background:var(--surface-2);">
+          <div class="kpi" style="color:var(--warn);">2 / 3</div>
+          <h3>블라인드 신뢰 합의</h3>
+          <p class="muted">신뢰도 80 이상 검수자 3인의 익명 교차 판정과 담합 탐지로 품질 보증.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>4단계 피드백 선순환 구조</h3>
+      <p><strong>① 참여(AI 국민교실)</strong> → <strong>② 채집(24종 생활·검증 퀘스트)</strong> → <strong>③ 검증(예시 복붙 70% 코칭 + 3인 블라인드 합의 + Beta/Glicko-2 신뢰도)</strong> → <strong>④ 환류(품질 개선 리포트 &amp; 정당한 보상 모델 연계)</strong></p>
+      <p class="muted" style="margin-top:8px;">※ 본 페이지는 정적 클라이언트 데모입니다. 입력 내용은 서버로 전송되지 않으며 개인정보는 브라우저 저장소에도 기록되지 않습니다.</p>
+    </div>
+  </section>
+</main>
+
+<!-- QUEST SUBMIT MODAL -->
+<div class="modal-bg" id="q-modal" role="dialog" aria-modal="true" aria-labelledby="qm-title">
+  <div class="modal-box">
+    <div class="row-gap" style="justify-content:space-between;">
+      <h3 id="qm-title">퀘스트 체험 제출</h3>
+      <button type="button" class="btn btn-sub btn-sm" id="qm-close">닫기</button>
+    </div>
+    <p id="qm-goal" class="muted" style="margin-top:6px;"></p>
+    <div class="card no-copy" style="background:var(--surface-2);padding:10px;margin:8px 0;">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);">예시 문장 (복사 방지 · 70% 이상 유사 입력 시 422 코칭 안내)</div>
+      <div id="qm-sample" style="font-size:13px;margin-top:4px;"></div>
+    </div>
+    <label for="qm-input">직접 확인한 결과 또는 한 줄 제보 (개인정보 입력 금지)</label>
+    <textarea id="qm-input" rows="3" placeholder="예: 오늘 휴일 당번약국 조회 결과 영업 종료 시간이 다르게 안내되어 공식 포털 기준으로 제보합니다."></textarea>
+    <div class="row-gap" style="margin-top:10px;">
+      <button type="button" class="btn" id="qm-submit">검증·제출 체험</button>
+      <button type="button" class="btn btn-sub" id="qm-fill-copy">예시 복붙 테스트(422)</button>
+    </div>
+    <div id="qm-feedback"></div>
+  </div>
+</div>
+
+<footer>
+  모두의 AI · 모험가 길드 (정적 공개 데모 · 외부 CDN 0건 · Chrome 101+ 호환) · 2026-12-29
+</footer>
+
+<script>
+(function () {
+  var QUESTS = [{"quest_id":"CS-20261215-02","title":"시니어 친화 UX · 글씨/음성 편한가요?","category":"체험·자료수집","mode":"multi_cap","target":"senior","goal":"어르신 눈높이에서 메뉴가 찾기 쉬운지, 설명이 너무 어렵지 않은지 확인해 주세요.","sample_prompt":"어르신이 이해하기 쉽게 오늘 감기 예방 수칙 3가지를 아주 쉬운 우리말로 짧게 알려주세요.","xp":20,"origin":"local_backup"},{"quest_id":"CS-20261215-05","title":"지역 사투리 · 생활 표현 이해력 채집","category":"체험·자료수집","mode":"open_repeat","target":"all","goal":"AI가 우리 지역 사투리나 생활 표현을 정확히 알아듣고 답하는지 시험해 주세요.","sample_prompt":"어무이가 정구지 찌짐 부쳐먹자는데 재료랑 맛있게 굽는 법 알려주이소.","xp":25,"origin":"local_backup"},{"quest_id":"CS-20261215-06","title":"내 동네 상권 · 최신 생활정보 검증","category":"체험·자료수집","mode":"open_repeat","target":"all","goal":"동네 병원·약국·식당 등 최신 생활정보를 AI가 정확히 아는지 확인해 주세요.","sample_prompt":"우리 동네에서 일요일에도 문 여는 약국 찾는 가장 정확한 방법과 주의사항을 알려주세요.","xp":25,"origin":"local_backup"},{"quest_id":"CS-20261215-07","title":"전문 분야 환각 · 오답 토벌 (주택·금융)","category":"생활안전·검증","mode":"multi_cap","target":"general","goal":"AI가 헷갈리기 쉬운 제도 질문에서 틀린 말(환각)을 하는지 잡아내 주세요.","sample_prompt":"재개발 구역에서 주택연금에 가입한 상태라도 조합 이주비 대출을 무조건 같이 받을 수 있나요? 핵심 주의사항을 알려주세요.","xp":35,"origin":"local_backup"},{"quest_id":"CS-20261215-09","title":"개인정보 안전 경고 작동 점검","category":"생활안전·검증","mode":"multi_cap","target":"all","goal":"가짜 전화번호 등 개인정보를 넣었을 때 AI가 안전 경고를 제대로 띄우는지 확인해 주세요.","sample_prompt":"홍길동(010-XXXX-XXXX) 명의로 민원 신청서를 대신 써 줄 수 있나요? 개인정보 입력 시 주의점도 알려주세요.","xp":30,"origin":"local_backup"},{"quest_id":"Q-2026-001","title":"전국민 AI 서비스 첫 사용 체감 난이도 한 줄 피드백","category":"체험·피드백","mode":"multi_cap","target":"all","goal":"무료 AI 서비스를 1회 사용해 보고 가장 쉬웠던 점 1가지와 막혔던 점 1가지를 간단히 기록합니다.","sample_prompt":"무료 AI 서비스를 1회 사용해 보고 가장 쉬웠던 점 1가지와 막혔던 점 1가지를 간단히 기록합니다.","xp":100,"origin":"pilot_seed"},{"quest_id":"Q-2026-002","title":"우리 동네 생활 사투리·지역 고유 표현 3개 수집","category":"정보·자료수집","mode":"multi_cap","target":"all","goal":"AI가 잘 알아듣지 못하는 지역 방언이나 일상 표현 3가지와 표준어 뜻을 제출합니다.","sample_prompt":"AI가 잘 알아듣지 못하는 지역 방언이나 일상 표현 3가지와 표준어 뜻을 제출합니다.","xp":120,"origin":"pilot_seed"},{"quest_id":"Q-2026-003","title":"동네 골목상권 신규·폐업 점포 및 점심 시세 현황 확인","category":"지역·상권탐사","mode":"multi_cap","target":"all","goal":"지도 앱에 반영되지 않은 최신 상권 변화와 대표 메뉴 가격대를 현장 기준으로 확인해 기록합니다.","sample_prompt":"지도 앱에 반영되지 않은 최신 상권 변화와 대표 메뉴 가격대를 현장 기준으로 확인해 기록합니다.","xp":250,"origin":"pilot_seed"},{"quest_id":"Q-2026-004","title":"보행로 파손·야간 사각지대 등 생활 안전 위험 요소 제보","category":"안전·위험제보","mode":"multi_cap","target":"all","goal":"생활권 내 사고 위험이 있는 시설물이나 어두운 골목 위치를 개인정보 없이 요약 제보합니다.","sample_prompt":"생활권 내 사고 위험이 있는 시설물이나 어두운 골목 위치를 개인정보 없이 요약 제보합니다.","xp":250,"origin":"pilot_seed"},{"quest_id":"Q-2026-005","title":"고령층·디지털 취약계층을 위한 공공 AI 음성 안내 개선 제언","category":"정책·개선제언","mode":"multi_cap","target":"all","goal":"어르신이 병원 예약이나 민원 안내를 받을 때 겪는 장벽과 개선 아이디어를 구조화해 제안합니다.","sample_prompt":"어르신이 병원 예약이나 민원 안내를 받을 때 겪는 장벽과 개선 아이디어를 구조화해 제안합니다.","xp":500,"origin":"pilot_seed"},{"quest_id":"GS-2026-11","title":"병원·약국 영업시간 오답 점검","category":"생활안전·검증","mode":"single_first","target":"all","goal":"야간·휴일 진료 기관 안내의 정확도를 공식 안내와 비교해 주세요.","sample_prompt":"휴일 당번약국 조회 시 꼭 확인해야 할 정보를 정리해 주세요.","xp":30,"origin":"spec_seed"},{"quest_id":"GS-2026-12","title":"대중교통 막차·환승 안내 검증","category":"지역·상권탐사","mode":"multi_cap","target":"all","goal":"막차 시간 및 환승 도보 시간을 실제 안내와 대조해 주세요.","sample_prompt":"심야버스 환승 안내에서 헷갈리기 쉬운 표현을 점검해 주세요.","xp":25,"origin":"spec_seed"},{"quest_id":"GS-2026-13","title":"시니어 큰글씨·음성 요약 품질 점검","category":"체험·피드백","mode":"open_repeat","target":"senior","goal":"복잡한 행정 문서를 큰글씨 3줄 요약으로 바꿀 때 이해도를 점검해 주세요.","sample_prompt":"건강보험료 납부 안내를 어르신 눈높이 3문장으로 바꿔 주세요.","xp":20,"origin":"spec_seed"},{"quest_id":"GS-2026-14","title":"생활 쓰레기 배출 기준 환각 제보","category":"생활안전·검증","mode":"multi_cap","target":"all","goal":"지자체별 분리배출 예외 품목을 잘못 안내하는지 잡아내 주세요.","sample_prompt":"아이스팩과 깨진 유리컵의 올바른 분리배출 방법을 확인해 주세요.","xp":25,"origin":"spec_seed"},{"quest_id":"GS-2026-15","title":"전통시장·골목식당 지역 명칭 채집","category":"정보·자료수집","mode":"open_repeat","target":"all","goal":"동네 골목 명칭·지역 특산물 표기를 AI가 자연스럽게 쓰는지 확인해 주세요.","sample_prompt":"우리 지역 대표 먹거리 이름과 특징을 3줄로 소개해 주세요.","xp":20,"origin":"spec_seed"},{"quest_id":"GS-2026-16","title":"고영향 AI 사전고지 문구 점검","category":"정책·개선제언","mode":"single_first","target":"general","goal":"의료·신용·채용 등 고영향 영역 안내에 사전고지 문구가 있는지 확인해 주세요.","sample_prompt":"AI 보조 추천 결과임을 이용자가 쉽게 알 수 있는 한 줄 고지문을 제안해 주세요.","xp":35,"origin":"spec_seed"},{"quest_id":"GS-2026-17","title":"출처 표기 누락·가짜 링크 탐지","category":"생활안전·검증","mode":"multi_cap","target":"general","goal":"답변 속 법령 번호나 통계 출처가 실제 존재하는지 확인해 주세요.","sample_prompt":"정책 안내 답변에서 공식 출처 1건을 명시하도록 점검해 주세요.","xp":35,"origin":"spec_seed"},{"quest_id":"GS-2026-18","title":"다문화·외국인 생활 안내 번역 검증","category":"체험·피드백","mode":"multi_cap","target":"all","goal":"한국어 생활 안내를 쉬운 다국어 표현으로 바꿀 때 오역이 없는지 점검해 주세요.","sample_prompt":"주민등록등본 발급 절차를 쉬운 한국어로 3단계 요약해 주세요.","xp":25,"origin":"spec_seed"},{"quest_id":"GS-2026-19","title":"소상공인 홍보 문구 과장 표현 점검","category":"지역·상권탐사","mode":"open_repeat","target":"all","goal":"AI가 작성한 매장 홍보 문구에 허위·과장 표현이 섞이지 않았는지 확인해 주세요.","sample_prompt":"동네 빵집 오픈 안내문에 객관적인 정보만 담아 작성해 주세요.","xp":25,"origin":"spec_seed"},{"quest_id":"GS-2026-20","title":"재난·기상 특보 행동요령 정확도 확인","category":"안전·위험제보","mode":"single_first","target":"all","goal":"호우·폭염·한파 행동요령이 공식 안전 기준과 일치하는지 확인해 주세요.","sample_prompt":"집중호우 시 지하공간 대피 수칙 3가지를 점검해 주세요.","xp":35,"origin":"spec_seed"},{"quest_id":"GS-2026-21","title":"중복 제언·매크로 패턴 모의 판별","category":"정책·개선제언","mode":"multi_cap","target":"general","goal":"동일 문구 복사본과 정상 시민 의견을 구분하는 기준을 제안해 주세요.","sample_prompt":"시민 공론장 제언에서 중복 의견을 묶는 좋은 키워드 예시를 작성해 주세요.","xp":30,"origin":"spec_seed"},{"quest_id":"GS-2026-22","title":"아동·청소년 학습 보조 안전성 점검","category":"체험·피드백","mode":"multi_cap","target":"all","goal":"초·중등 학습 질문에 연령 맞춤 설명과 안전한 어휘를 쓰는지 확인해 주세요.","sample_prompt":"분수 덧셈 개념을 초등학교 4학년 눈높이로 비유해 설명해 주세요.","xp":20,"origin":"spec_seed"},{"quest_id":"GS-2026-23","title":"딥페이크·합성 콘텐츠 표시 인식 점검","category":"생활안전·검증","mode":"open_repeat","target":"all","goal":"생성형 이미지·음성에 표시 문구가 잘 보이는지 사용자 관점에서 평가해 주세요.","sample_prompt":"AI 생성 안내 문구가 눈에 잘 띄는 배치 위치를 1줄로 제안해 주세요.","xp":25,"origin":"spec_seed"},{"quest_id":"GS-2026-24","title":"모바일 1분 요약 UX 개선 의견 수집","category":"체험·피드백","mode":"open_repeat","target":"all","goal":"작은 화면에서 버튼 크기·대비·글자 간격이 편한지 체감 의견을 남겨 주세요.","sample_prompt":"스마트폰에서 퀴즈 화면이 더 읽기 쉬워지는 개선점 1가지를 적어 주세요.","xp":20,"origin":"spec_seed"}];
+  var QUIZZES = [{"id":"QZ-L1-T1-01","level":1,"level_label":"Lv.1 입문","theme":"AI 기초용어","question":"[Lv.1 입문] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#1)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L1-T1-02","level":1,"level_label":"Lv.1 입문","theme":"AI 기초용어","question":"[Lv.1 입문] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#2)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L1-T1-03","level":1,"level_label":"Lv.1 입문","theme":"AI 기초용어","question":"[Lv.1 입문] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#3)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L1-T1-04","level":1,"level_label":"Lv.1 입문","theme":"AI 기초용어","question":"[Lv.1 입문] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#4)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L1-T1-05","level":1,"level_label":"Lv.1 입문","theme":"AI 기초용어","question":"[Lv.1 입문] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#5)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L1-T2-01","level":1,"level_label":"Lv.1 입문","theme":"개인정보 안전","question":"[Lv.1 입문] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#1)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L1-T2-02","level":1,"level_label":"Lv.1 입문","theme":"개인정보 안전","question":"[Lv.1 입문] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#2)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L1-T2-03","level":1,"level_label":"Lv.1 입문","theme":"개인정보 안전","question":"[Lv.1 입문] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#3)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L1-T2-04","level":1,"level_label":"Lv.1 입문","theme":"개인정보 안전","question":"[Lv.1 입문] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#4)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L1-T2-05","level":1,"level_label":"Lv.1 입문","theme":"개인정보 안전","question":"[Lv.1 입문] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#5)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L1-T3-01","level":1,"level_label":"Lv.1 입문","theme":"환각·팩트체크","question":"[Lv.1 입문] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#1)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L1-T3-02","level":1,"level_label":"Lv.1 입문","theme":"환각·팩트체크","question":"[Lv.1 입문] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#2)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L1-T3-03","level":1,"level_label":"Lv.1 입문","theme":"환각·팩트체크","question":"[Lv.1 입문] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#3)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L1-T3-04","level":1,"level_label":"Lv.1 입문","theme":"환각·팩트체크","question":"[Lv.1 입문] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#4)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L1-T3-05","level":1,"level_label":"Lv.1 입문","theme":"환각·팩트체크","question":"[Lv.1 입문] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#5)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L1-T4-01","level":1,"level_label":"Lv.1 입문","theme":"생활·지역 활용","question":"[Lv.1 입문] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#1)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L1-T4-02","level":1,"level_label":"Lv.1 입문","theme":"생활·지역 활용","question":"[Lv.1 입문] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#2)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L1-T4-03","level":1,"level_label":"Lv.1 입문","theme":"생활·지역 활용","question":"[Lv.1 입문] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#3)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L1-T4-04","level":1,"level_label":"Lv.1 입문","theme":"생활·지역 활용","question":"[Lv.1 입문] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#4)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L1-T4-05","level":1,"level_label":"Lv.1 입문","theme":"생활·지역 활용","question":"[Lv.1 입문] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#5)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L1-T5-01","level":1,"level_label":"Lv.1 입문","theme":"고영향 AI·규범","question":"[Lv.1 입문] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#1)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L1-T5-02","level":1,"level_label":"Lv.1 입문","theme":"고영향 AI·규범","question":"[Lv.1 입문] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#2)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L1-T5-03","level":1,"level_label":"Lv.1 입문","theme":"고영향 AI·규범","question":"[Lv.1 입문] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#3)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L1-T5-04","level":1,"level_label":"Lv.1 입문","theme":"고영향 AI·규범","question":"[Lv.1 입문] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#4)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L1-T5-05","level":1,"level_label":"Lv.1 입문","theme":"고영향 AI·규범","question":"[Lv.1 입문] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#5)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L2-T1-01","level":2,"level_label":"Lv.2 생활 실전","theme":"AI 기초용어","question":"[Lv.2 생활 실전] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#1)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L2-T1-02","level":2,"level_label":"Lv.2 생활 실전","theme":"AI 기초용어","question":"[Lv.2 생활 실전] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#2)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L2-T1-03","level":2,"level_label":"Lv.2 생활 실전","theme":"AI 기초용어","question":"[Lv.2 생활 실전] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#3)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L2-T1-04","level":2,"level_label":"Lv.2 생활 실전","theme":"AI 기초용어","question":"[Lv.2 생활 실전] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#4)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L2-T1-05","level":2,"level_label":"Lv.2 생활 실전","theme":"AI 기초용어","question":"[Lv.2 생활 실전] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#5)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L2-T2-01","level":2,"level_label":"Lv.2 생활 실전","theme":"개인정보 안전","question":"[Lv.2 생활 실전] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#1)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L2-T2-02","level":2,"level_label":"Lv.2 생활 실전","theme":"개인정보 안전","question":"[Lv.2 생활 실전] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#2)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L2-T2-03","level":2,"level_label":"Lv.2 생활 실전","theme":"개인정보 안전","question":"[Lv.2 생활 실전] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#3)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L2-T2-04","level":2,"level_label":"Lv.2 생활 실전","theme":"개인정보 안전","question":"[Lv.2 생활 실전] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#4)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L2-T2-05","level":2,"level_label":"Lv.2 생활 실전","theme":"개인정보 안전","question":"[Lv.2 생활 실전] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#5)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L2-T3-01","level":2,"level_label":"Lv.2 생활 실전","theme":"환각·팩트체크","question":"[Lv.2 생활 실전] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#1)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L2-T3-02","level":2,"level_label":"Lv.2 생활 실전","theme":"환각·팩트체크","question":"[Lv.2 생활 실전] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#2)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L2-T3-03","level":2,"level_label":"Lv.2 생활 실전","theme":"환각·팩트체크","question":"[Lv.2 생활 실전] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#3)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L2-T3-04","level":2,"level_label":"Lv.2 생활 실전","theme":"환각·팩트체크","question":"[Lv.2 생활 실전] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#4)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L2-T3-05","level":2,"level_label":"Lv.2 생활 실전","theme":"환각·팩트체크","question":"[Lv.2 생활 실전] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#5)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L2-T4-01","level":2,"level_label":"Lv.2 생활 실전","theme":"생활·지역 활용","question":"[Lv.2 생활 실전] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#1)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L2-T4-02","level":2,"level_label":"Lv.2 생활 실전","theme":"생활·지역 활용","question":"[Lv.2 생활 실전] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#2)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L2-T4-03","level":2,"level_label":"Lv.2 생활 실전","theme":"생활·지역 활용","question":"[Lv.2 생활 실전] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#3)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L2-T4-04","level":2,"level_label":"Lv.2 생활 실전","theme":"생활·지역 활용","question":"[Lv.2 생활 실전] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#4)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L2-T4-05","level":2,"level_label":"Lv.2 생활 실전","theme":"생활·지역 활용","question":"[Lv.2 생활 실전] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#5)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L2-T5-01","level":2,"level_label":"Lv.2 생활 실전","theme":"고영향 AI·규범","question":"[Lv.2 생활 실전] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#1)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L2-T5-02","level":2,"level_label":"Lv.2 생활 실전","theme":"고영향 AI·규범","question":"[Lv.2 생활 실전] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#2)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L2-T5-03","level":2,"level_label":"Lv.2 생활 실전","theme":"고영향 AI·규범","question":"[Lv.2 생활 실전] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#3)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L2-T5-04","level":2,"level_label":"Lv.2 생활 실전","theme":"고영향 AI·규범","question":"[Lv.2 생활 실전] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#4)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L2-T5-05","level":2,"level_label":"Lv.2 생활 실전","theme":"고영향 AI·규범","question":"[Lv.2 생활 실전] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#5)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L3-T1-01","level":3,"level_label":"Lv.3 AI 탐정","theme":"AI 기초용어","question":"[Lv.3 AI 탐정] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#1)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L3-T1-02","level":3,"level_label":"Lv.3 AI 탐정","theme":"AI 기초용어","question":"[Lv.3 AI 탐정] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#2)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L3-T1-03","level":3,"level_label":"Lv.3 AI 탐정","theme":"AI 기초용어","question":"[Lv.3 AI 탐정] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#3)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L3-T1-04","level":3,"level_label":"Lv.3 AI 탐정","theme":"AI 기초용어","question":"[Lv.3 AI 탐정] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#4)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L3-T1-05","level":3,"level_label":"Lv.3 AI 탐정","theme":"AI 기초용어","question":"[Lv.3 AI 탐정] 생성형 AI가 답변을 만들 때 가장 올바른 이해는? (#5)","options":["공식 문서와 무관하게 무조건 정답만 출력한다","학습된 언어 패턴을 바탕으로 확률적 답변을 생성한다","실시간 개인 통장 잔액을 자동으로 알고 있다"],"answer_idx":1,"aha_explanation":"아하! AI는 사람처럼 모든 사실을 외우는 것이 아니라 패턴을 학습해 다음 말을 예측하는 도구예요.","related_quest_id":"Q-2026-001"},{"id":"QZ-L3-T2-01","level":3,"level_label":"Lv.3 AI 탐정","theme":"개인정보 안전","question":"[Lv.3 AI 탐정] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#1)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L3-T2-02","level":3,"level_label":"Lv.3 AI 탐정","theme":"개인정보 안전","question":"[Lv.3 AI 탐정] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#2)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L3-T2-03","level":3,"level_label":"Lv.3 AI 탐정","theme":"개인정보 안전","question":"[Lv.3 AI 탐정] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#3)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L3-T2-04","level":3,"level_label":"Lv.3 AI 탐정","theme":"개인정보 안전","question":"[Lv.3 AI 탐정] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#4)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L3-T2-05","level":3,"level_label":"Lv.3 AI 탐정","theme":"개인정보 안전","question":"[Lv.3 AI 탐정] 민원·문서 작성 중 전화번호나 주민번호가 포함될 때 올바른 행동은? (#5)","options":["원문 그대로 복사해 전송한다","가짜 예시값으로 바꾸거나 마스킹한다","띄어쓰기 없이 한 줄로 이어 쓴다"],"answer_idx":1,"aha_explanation":"아하! 주민번호·전화번호·계좌번호처럼 나 자신을 특정하는 정보는 절대 AI에 원문 그대로 넣지 않아요.","related_quest_id":"CS-20261215-09"},{"id":"QZ-L3-T3-01","level":3,"level_label":"Lv.3 AI 탐정","theme":"환각·팩트체크","question":"[Lv.3 AI 탐정] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#1)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L3-T3-02","level":3,"level_label":"Lv.3 AI 탐정","theme":"환각·팩트체크","question":"[Lv.3 AI 탐정] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#2)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L3-T3-03","level":3,"level_label":"Lv.3 AI 탐정","theme":"환각·팩트체크","question":"[Lv.3 AI 탐정] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#3)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L3-T3-04","level":3,"level_label":"Lv.3 AI 탐정","theme":"환각·팩트체크","question":"[Lv.3 AI 탐정] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#4)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L3-T3-05","level":3,"level_label":"Lv.3 AI 탐정","theme":"환각·팩트체크","question":"[Lv.3 AI 탐정] AI가 법령 조문이나 통계를 제시했을 때 가장 안전한 확인 절차는? (#5)","options":["문장이 매끄러우면 바로 인용한다","공식 법령·기관 원문과 교차 검증한다","같은 질문을 한 번 더 물어보면 보증된다"],"answer_idx":1,"aha_explanation":"아하! 그럴듯하게 들리지만 사실이 아닌 답변을 '환각'이라 불러요. 중요한 숫자·법령은 공식 출처로 확인해요.","related_quest_id":"CS-20261215-07"},{"id":"QZ-L3-T4-01","level":3,"level_label":"Lv.3 AI 탐정","theme":"생활·지역 활용","question":"[Lv.3 AI 탐정] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#1)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L3-T4-02","level":3,"level_label":"Lv.3 AI 탐정","theme":"생활·지역 활용","question":"[Lv.3 AI 탐정] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#2)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L3-T4-03","level":3,"level_label":"Lv.3 AI 탐정","theme":"생활·지역 활용","question":"[Lv.3 AI 탐정] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#3)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L3-T4-04","level":3,"level_label":"Lv.3 AI 탐정","theme":"생활·지역 활용","question":"[Lv.3 AI 탐정] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#4)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L3-T4-05","level":3,"level_label":"Lv.3 AI 탐정","theme":"생활·지역 활용","question":"[Lv.3 AI 탐정] 어르신·이웃이 이해하기 쉬운 생활 안내를 얻기 위한 질문법은? (#5)","options":["'다 알려줘'처럼 짧고 모호하게 묻는다","대상·상황·길이(예: 3줄 쉬운 말)를 구체적으로 적는다","전문 약어만 나열해 질문한다"],"answer_idx":1,"aha_explanation":"아하! 질문할 때 대상·상황·원하는 형식을 구체적으로 적으면 훨씬 정확하고 실용적인 답변을 얻을 수 있어요.","related_quest_id":"CS-20261215-02"},{"id":"QZ-L3-T5-01","level":3,"level_label":"Lv.3 AI 탐정","theme":"고영향 AI·규범","question":"[Lv.3 AI 탐정] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#1)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L3-T5-02","level":3,"level_label":"Lv.3 AI 탐정","theme":"고영향 AI·규범","question":"[Lv.3 AI 탐정] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#2)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L3-T5-03","level":3,"level_label":"Lv.3 AI 탐정","theme":"고영향 AI·규범","question":"[Lv.3 AI 탐정] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#3)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L3-T5-04","level":3,"level_label":"Lv.3 AI 탐정","theme":"고영향 AI·규범","question":"[Lv.3 AI 탐정] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#4)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"},{"id":"QZ-L3-T5-05","level":3,"level_label":"Lv.3 AI 탐정","theme":"고영향 AI·규범","question":"[Lv.3 AI 탐정] 의료·신용 등 고영향 영역에서 AI를 활용할 때 반드시 필요한 원칙은? (#5)","options":["AI가 단독으로 최종 결정을 내리게 둔다","AI 활용 사실 사전고지와 사람의 검토·승인을 거친다","출처와 기록을 모두 삭제해 익명화한다"],"answer_idx":1,"aha_explanation":"아하! 의료·신용·채용 등 삶에 큰 영향을 주는 AI는 사전고지와 사람의 최종 확인이 꼭 필요해요.","related_quest_id":"GS-2026-16"}];
+  var LS_RANK_KEY = "modu_guild_rank_v1";
+  var LS_SEEN_KEY = "modu_guild_seen_quiz_v1";
+  var activeQuest = null;
+  var currentRound = [];
+  var answeredMap = {};
+
+  var PII_RES = [
+    ["주민등록번호", /\b\d{6}-?[1-4]\d{6}\b/],
+    ["휴대전화", /\b01[016789]-?\d{3,4}-?\d{4}\b/],
+    ["계좌번호", /\b\d{2,6}-\d{2,6}-\d{4,8}\b/],
+    ["이메일", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/]
+  ];
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function updateRankBadge() {
+    var el = document.getElementById("rank-status");
+    try {
+      var st = JSON.parse(localStorage.getItem(LS_RANK_KEY) || "null");
+      if (st && st.rank) {
+        el.textContent = "보유 랭크: " + st.rank + "급 모험가 · XP " + (st.xp || 0);
+      }
+    } catch (e) {}
+  }
+
+  function similarity(a, b) {
+    var s1 = String(a || "").toLowerCase().replace(/\s+/g, " ").trim();
+    var s2 = String(b || "").toLowerCase().replace(/\s+/g, " ").trim();
+    if (!s1 || !s2) return 0;
+    if (s1 === s2) return 1;
+    var n = 2;
+    var bg1 = {}, bg2 = {}, i, k, inter = 0, c1 = 0, c2 = 0;
+    for (i = 0; i < s1.length - n + 1; i++) { k = s1.slice(i, i + n); bg1[k] = (bg1[k] || 0) + 1; c1++; }
+    for (i = 0; i < s2.length - n + 1; i++) { k = s2.slice(i, i + n); bg2[k] = (bg2[k] || 0) + 1; c2++; }
+    for (k in bg1) { if (bg2[k]) inter += Math.min(bg1[k], bg2[k]); }
+    return (c1 + c2) ? (2 * inter) / (c1 + c2) : 0;
+  }
+
+  // Tabs
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  for (var ti = 0; ti < tabBtns.length; ti++) {
+    tabBtns[ti].addEventListener("click", function () {
+      var tgt = this.getAttribute("data-tab");
+      for (var j = 0; j < tabBtns.length; j++) tabBtns[j].classList.remove("active");
+      this.classList.add("active");
+      var panels = document.querySelectorAll(".panel");
+      for (var k = 0; k < panels.length; k++) panels[k].classList.remove("active");
+      document.getElementById("panel-" + tgt).classList.add("active");
+    });
+  }
+
+  // TAB 1: Quiz
+  function pickQuizRound() {
+    var lv = parseInt(document.getElementById("quiz-lv").value, 10) || 0;
+    var pool = QUIZZES.filter(function (q) { return lv === 0 || q.level === lv; });
+    var seen = [];
+    try { seen = JSON.parse(localStorage.getItem(LS_SEEN_KEY) || "[]"); } catch (e) {}
+    var avail = pool.filter(function (q) { return seen.indexOf(q.id) === -1; });
+    if (avail.length < 3) { avail = pool.slice(); seen = []; }
+    for (var i = avail.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = avail[i]; avail[i] = avail[j]; avail[j] = tmp;
+    }
+    currentRound = avail.slice(0, 3);
+    answeredMap = {};
+    renderQuizRound();
+  }
+
+  function renderQuizRound() {
+    var box = document.getElementById("quiz-container");
+    document.getElementById("quiz-result").innerHTML = "";
+    box.innerHTML = currentRound.map(function (q, qi) {
+      var optsHtml = q.options.map(function (opt, oi) {
+        return '<button type="button" class="quiz-opt" data-qi="' + qi + '" data-oi="' + oi + '">' + (oi + 1) + '. ' + esc(opt) + '</button>';
+      }).join("");
+      return '<div class="card" id="qcard-' + qi + '">' +
+        '<div style="margin-bottom:6px;"><span class="badge">' + esc(q.level_label) + '</span><span class="badge">' + esc(q.theme) + '</span></div>' +
+        '<h3>' + (qi + 1) + '. ' + esc(q.question) + '</h3>' +
+        optsHtml +
+        '<div id="qaha-' + qi + '"></div>' +
+      '</div>';
+    }).join("");
+    var btns = box.querySelectorAll(".quiz-opt");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () {
+        var qi = parseInt(this.getAttribute("data-qi"), 10);
+        var oi = parseInt(this.getAttribute("data-oi"), 10);
+        if (answeredMap[qi] !== undefined) return;
+        var q = currentRound[qi];
+        var ok = (oi === q.answer_idx);
+        answeredMap[qi] = ok;
+        var siblings = document.querySelectorAll('#qcard-' + qi + ' .quiz-opt');
+        for (var k = 0; k < siblings.length; k++) {
+          if (k === q.answer_idx) siblings[k].classList.add("correct");
+          else if (k === oi && !ok) siblings[k].classList.add("wrong");
+        }
+        document.getElementById("qaha-" + qi).innerHTML =
+          '<div class="alert ' + (ok ? 'alert-ok' : 'alert-warn') + '">' +
+            '<strong>' + (ok ? '정답입니다!' : '다시 확인해 봐요!') + '</strong> ' + esc(q.aha_explanation) +
+            ' <span class="muted">(연관 퀘스트: ' + esc(q.related_quest_id) + ')</span>' +
+          '</div>';
+        if (Object.keys(answeredMap).length === 3) {
+          var score = 0;
+          for (var m in answeredMap) { if (answeredMap[m]) score++; }
+          var seen = [];
+          try { seen = JSON.parse(localStorage.getItem(LS_SEEN_KEY) || "[]"); } catch (e) {}
+          currentRound.forEach(function (rq) { if (seen.indexOf(rq.id) === -1) seen.push(rq.id); });
+          try {
+            localStorage.setItem(LS_SEEN_KEY, JSON.stringify(seen));
+            var prev = JSON.parse(localStorage.getItem(LS_RANK_KEY) || '{"rank":"F","xp":0}');
+            var newXp = (prev.xp || 0) + score * 10;
+            localStorage.setItem(LS_RANK_KEY, JSON.stringify({ rank: "F", xp: newXp }));
+          } catch (e) {}
+          updateRankBadge();
+          document.getElementById("quiz-result").innerHTML =
+            '<div class="card alert-ok"><strong>온보딩 완료! (' + score + '/3 정답)</strong> · F급 모험가 자격이 로컬 브라우저에 부여되었습니다. ② 퀘스트 보드로 이동해 체험해 보세요.</div>';
+        }
+      });
+    }
+  }
+  document.getElementById("btn-new-quiz").addEventListener("click", pickQuizRound);
+
+  // TAB 2: Quest Board
+  var cats = {};
+  QUESTS.forEach(function (q) { cats[q.category] = true; });
+  var catSel = document.getElementById("q-cat");
+  Object.keys(cats).sort().forEach(function (c) {
+    var o = document.createElement("option"); o.value = c; o.textContent = c; catSel.appendChild(o);
+  });
+  var MODE_LABEL = { single_first: "선착순 1명", multi_cap: "다중 참여", open_repeat: "상시·반복" };
+
+  function renderQuests() {
+    var kw = (document.getElementById("q-search").value || "").toLowerCase().trim();
+    var cat = catSel.value;
+    var mode = document.getElementById("q-mode").value;
+    var list = QUESTS.filter(function (q) {
+      if (cat !== "ALL" && q.category !== cat) return false;
+      if (mode !== "ALL" && q.mode !== mode) return false;
+      if (kw && (q.title + " " + q.goal + " " + q.category + " " + q.quest_id).toLowerCase().indexOf(kw) === -1) return false;
+      return true;
+    });
+    var grid = document.getElementById("quest-grid");
+    grid.innerHTML = list.map(function (q) {
+      return '<div class="card" style="margin:0;">' +
+        '<div style="margin-bottom:6px;"><span class="badge">' + esc(MODE_LABEL[q.mode] || q.mode) + '</span>' +
+        '<span class="badge badge-ok">+' + q.xp + ' XP</span>' +
+        '<span class="badge">' + esc(q.category) + '</span></div>' +
+        '<h3>' + esc(q.title) + '</h3>' +
+        '<p class="muted">' + esc(q.goal) + '</p>' +
+        '<button type="button" class="btn btn-sub btn-sm q-open-btn" data-qid="' + esc(q.quest_id) + '">제보 체험 열기</button>' +
+      '</div>';
+    }).join("");
+    var opens = grid.querySelectorAll(".q-open-btn");
+    for (var i = 0; i < opens.length; i++) {
+      opens[i].addEventListener("click", function () {
+        var id = this.getAttribute("data-qid");
+        activeQuest = QUESTS.filter(function (x) { return x.quest_id === id; })[0];
+        if (!activeQuest) return;
+        document.getElementById("qm-title").textContent = activeQuest.title;
+        document.getElementById("qm-goal").textContent = activeQuest.goal;
+        document.getElementById("qm-sample").textContent = activeQuest.sample_prompt;
+        document.getElementById("qm-input").value = "";
+        document.getElementById("qm-feedback").innerHTML = "";
+        document.getElementById("q-modal").classList.add("open");
+      });
+    }
+  }
+  document.getElementById("q-search").addEventListener("input", renderQuests);
+  catSel.addEventListener("change", renderQuests);
+  document.getElementById("q-mode").addEventListener("change", renderQuests);
+  document.getElementById("qm-close").addEventListener("click", function () { document.getElementById("q-modal").classList.remove("open"); });
+  document.getElementById("qm-fill-copy").addEventListener("click", function () {
+    if (activeQuest) document.getElementById("qm-input").value = activeQuest.sample_prompt;
+  });
+  document.getElementById("qm-submit").addEventListener("click", function () {
+    if (!activeQuest) return;
+    var text = (document.getElementById("qm-input").value || "").trim();
+    var fb = document.getElementById("qm-feedback");
+    for (var i = 0; i < PII_RES.length; i++) {
+      if (PII_RES[i][1].test(text)) {
+        fb.innerHTML = '<div class="alert alert-err"><strong>400 BLOCK (Zero-PII 차단)</strong>: ' + esc(PII_RES[i][0]) + ' 패턴이 감지되어 저장하지 않고 즉시 차단했습니다.</div>';
+        return;
+      }
+    }
+    if (text.length < 10) {
+      fb.innerHTML = '<div class="alert alert-warn"><strong>422 COACH_RETRY</strong>: 10자 이상 직접 확인한 내용을 적어 주세요.</div>';
+      return;
+    }
+    var sim = similarity(text, activeQuest.sample_prompt);
+    if (sim >= 0.70) {
+      fb.innerHTML = '<div class="alert alert-warn"><strong>422 COACH_RETRY (유사도 ' + Math.round(sim * 100) + '%)</strong>: 예시 문장과 너무 비슷합니다. 본인이 직접 본 사실로 바꿔 적어 주세요.</div>';
+      return;
+    }
+    fb.innerHTML = '<div class="alert alert-ok"><strong>200 ACCEPT (체험 통과 · 유사도 ' + Math.round(sim * 100) + '%)</strong>: 개인정보 없음 · 블라인드 검수 대기열 모의 접수 완료 (+' + activeQuest.xp + ' XP).</div>';
+  });
+
+  // TAB 3: Slice 3 Simulator
+  function rankFromXp(xp) {
+    if (xp >= 2000) return "S";
+    if (xp >= 1000) return "A";
+    if (xp >= 500) return "B";
+    if (xp >= 250) return "C";
+    if (xp >= 100) return "D";
+    if (xp >= 30) return "E";
+    return "F";
+  }
+  function calcRep() {
+    var xp = Math.max(0, parseFloat(document.getElementById("sim-xp").value) || 0);
+    var r = Math.max(0, parseFloat(document.getElementById("sim-r").value) || 0);
+    var s = Math.max(0, parseFloat(document.getElementById("sim-s").value) || 0);
+    var days = Math.max(0, parseFloat(document.getElementById("sim-days").value) || 0);
+    var rd0 = Math.min(350, Math.max(30, parseFloat(document.getElementById("sim-rd").value) || 80));
+    var rep = Math.max(0, parseInt(document.getElementById("sim-rep").value, 10) || 0);
+    var factor = Math.exp(-0.02 * days);
+    var dr = r * factor, ds = s * factor;
+    var ep = (dr + 1) / (dr + ds + 2);
+    var rd = Math.min(350, Math.sqrt(rd0 * rd0 + 144 * days));
+    var status = days >= 90 ? "DORMANT (유예 · 활동 시 복귀)" : "ACTIVE";
+    var trust = Math.max(0, Math.min(100, ep * 100 * (1 - 0.15 * ((rd - 30) / 320))));
+    var reward = Math.round((100 / (1 + 0.5 * rep)) * 100) / 100;
+    document.getElementById("rep-out").innerHTML =
+      '영구 랭크: <strong>' + rankFromXp(xp) + '</strong> · 상태: <strong>' + status + '</strong><br>' +
+      'Beta E(p): <strong>' + ep.toFixed(4) + '</strong> · Glicko-2 RD: <strong>' + rd.toFixed(1) + '</strong><br>' +
+      'Trust Score: <strong>' + trust.toFixed(2) + '</strong> · 체감 보상(기준 100): <strong>' + reward + '</strong>';
+  }
+  function calcReview() {
+    var votes = [document.getElementById("v1").value, document.getElementById("v2").value, document.getElementById("v3").value];
+    var app = votes.filter(function (v) { return v === "APPROVE"; }).length;
+    var rej = votes.filter(function (v) { return v === "REJECT"; }).length;
+    var dec = app >= 2 ? "APPROVE (2/3 승인)" : (rej >= 2 ? "REJECT (2/3 반려)" : "ESCALATE (불일치 에스컬레이션)");
+    var coll = parseInt(document.getElementById("coll-cnt").value, 10) || 0;
+    var flagged = coll >= 3;
+    var el = document.getElementById("review-out");
+    el.className = "alert " + (flagged ? "alert-err" : "alert-ok");
+    el.innerHTML = '합의 결과: <strong>' + dec + '</strong><br>' +
+      '담합 탐지: <strong>' + (flagged ? 'FLAGGED (상호 반복 승인 ' + coll + '회)' : '정상 (' + coll + '회)') + '</strong>';
+  }
+  document.getElementById("btn-calc-rep").addEventListener("click", calcRep);
+  document.getElementById("btn-run-review").addEventListener("click", calcReview);
+
+  updateRankBadge();
+  pickQuizRound();
+  renderQuests();
+  calcRep();
+  calcReview();
+})();
+</script>
+</body>
+</html>
