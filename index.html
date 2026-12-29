@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="mid" data-font="100">
 <head>
+<script>(function(){try{var d=document.documentElement;var t=localStorage.getItem('edan_ui_theme')||'mid';if(['mid','dark','light'].indexOf(t)<0)t='mid';var f=localStorage.getItem('edan_ui_font')||'100';if(['85','100','115','130'].indexOf(f)<0)f='100';d.setAttribute('data-theme',t);d.setAttribute('data-font',f);}catch(e){document.documentElement.setAttribute('data-theme','mid');document.documentElement.setAttribute('data-font','100');}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>모두의 AI · 모험가 길드 (AI 국민교실 · 정적 공개 데모)</title>
@@ -8,23 +9,36 @@
 <meta property="og:title" content="모두의 AI · 모험가 길드 (AI 국민교실)">
 <meta property="og:description" content="외부 CDN 0건 · Zero-PII · 75문항 1분 퀴즈 및 24종 퀘스트 보드">
 <style>
-  :root {
-    --bg: #F6F4EF;
-    --surface: #FFFFFF;
-    --surface-2: #F0ECE3;
-    --border: #DDD5C7;
-    --text: #1F2421;
-    --muted: #565F5A;
-    --accent: #1D4ED8;
-    --accent-soft: #E8F0FE;
-    --ok: #15803D;
-    --ok-soft: #E8F8EE;
-    --warn: #B45309;
-    --warn-soft: #FEF3C7;
-    --err: #B91C1C;
-    --err-soft: #FEE2E2;
+  :root, html[data-theme="mid"] {
+    --bg: #26292E; --surface: #30343B; --surface-2: #3A3F48; --border: #444A54;
+    --text: #E6E8EC; --muted: #B8BEC8; --accent: #6AA9FF; --accent-soft: rgba(106,169,255,0.16);
+    --ok: #4ADE80; --ok-soft: rgba(74,222,128,0.15); --warn: #FBBF24; --warn-soft: rgba(251,191,36,0.15);
+    --err: #F87171; --err-soft: rgba(248,113,113,0.16);
     --font: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
   }
+  html[data-theme="dark"] {
+    --bg: #16181D; --surface: #1F2229; --surface-2: #292D36; --border: #323742;
+    --text: #E2E5EB; --muted: #A4ACB9; --accent: #74B3FF; --accent-soft: rgba(116,179,255,0.16);
+    --ok: #4ADE80; --ok-soft: rgba(74,222,128,0.15); --warn: #FBBF24; --warn-soft: rgba(251,191,36,0.15);
+    --err: #F87171; --err-soft: rgba(248,113,113,0.16);
+  }
+  html[data-theme="light"] {
+    --bg: #F4F1EA; --surface: #FAF8F3; --surface-2: #ECE7DC; --border: #D8D3C8;
+    --text: #22252A; --muted: #525864; --accent: #1D5FD1; --accent-soft: rgba(29,95,209,0.12);
+    --ok: #15803D; --ok-soft: rgba(21,128,61,0.12); --warn: #B45309; --warn-soft: rgba(180,83,9,0.12);
+    --err: #B91C1C; --err-soft: rgba(185,28,28,0.12);
+  }
+  html[data-font="85"] { font-size: 13.6px; }
+  html[data-font="100"] { font-size: 16px; }
+  html[data-font="115"] { font-size: 18.4px; }
+  html[data-font="130"] { font-size: 20.8px; }
+  .eye-font-btn { min-height: 34px; min-width: 34px; padding: 0 8px; }
+  .seg-btn { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; }
+  html, body { max-width: 100%; overflow-x: clip; }
+
+  .seg-group { display: inline-flex; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px; flex-wrap: nowrap; }
+  .seg-btn { border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 5px; padding: 0 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; overflow-x: hidden; }
   header {
@@ -117,7 +131,20 @@
       <div class="brand">모두의 AI · 모험가 길드 (AI 국민교실)</div>
       <div class="brand-sub">정적 공개 데모 · 외부 CDN 0건 · Zero-PII 클라이언트 보호 · 로컬 브라우저 저장</div>
     </div>
-    <div class="rank-pill" id="rank-status">입문 대기 · 퀴즈 3문항 완료 시 F급</div>
+    <div class="row-gap">
+      <div class="seg-group" id="theme-group" role="group" aria-label="테마">
+        <button type="button" class="seg-btn active" data-theme="mid">중간</button>
+        <button type="button" class="seg-btn" data-theme="dark">다크</button>
+        <button type="button" class="seg-btn" data-theme="light">밝게</button>
+      </div>
+      <div class="seg-group" id="font-group" role="group" aria-label="글자 크기">
+        <button type="button" class="seg-btn eye-font-btn" data-font="85">A-</button>
+        <button type="button" class="seg-btn eye-font-btn active" data-font="100">A</button>
+        <button type="button" class="seg-btn eye-font-btn" data-font="115">A+</button>
+        <button type="button" class="seg-btn eye-font-btn" data-font="130">A++</button>
+      </div>
+      <div class="rank-pill" id="rank-status">입문 대기 · 퀴즈 3문항 완료 시 F급</div>
+    </div>
   </div>
 </header>
 
@@ -408,7 +435,7 @@
             var newXp = (prev.xp || 0) + score * 10;
             localStorage.setItem(LS_RANK_KEY, JSON.stringify({ rank: "F", xp: newXp }));
           } catch (e) {}
-          updateRankBadge();
+  updateRankBadge();
           document.getElementById("quiz-result").innerHTML =
             '<div class="card alert-ok"><strong>온보딩 완료! (' + score + '/3 정답)</strong> · F급 모험가 자격이 로컬 브라우저에 부여되었습니다. ② 퀘스트 보드로 이동해 체험해 보세요.</div>';
         }
@@ -536,6 +563,33 @@
   document.getElementById("btn-run-review").addEventListener("click", calcReview);
 
   updateRankBadge();
+  function syncEyeUI() {
+    var ct = document.documentElement.getAttribute("data-theme") || "mid";
+    var cf = document.documentElement.getAttribute("data-font") || "100";
+    var tb = document.querySelectorAll("#theme-group [data-theme]");
+    for (var i = 0; i < tb.length; i++) tb[i].classList.toggle("active", tb[i].getAttribute("data-theme") === ct);
+    var fb = document.querySelectorAll("#font-group [data-font]");
+    for (var j = 0; j < fb.length; j++) fb[j].classList.toggle("active", fb[j].getAttribute("data-font") === cf);
+  }
+  var tbs = document.querySelectorAll("#theme-group [data-theme]");
+  for (var ti2 = 0; ti2 < tbs.length; ti2++) {
+    tbs[ti2].addEventListener("click", function () {
+      var v = this.getAttribute("data-theme");
+      document.documentElement.setAttribute("data-theme", v);
+      try { localStorage.setItem("edan_ui_theme", v); } catch (e) {}
+      syncEyeUI();
+    });
+  }
+  var fbs = document.querySelectorAll("#font-group [data-font]");
+  for (var fi2 = 0; fi2 < fbs.length; fi2++) {
+    fbs[fi2].addEventListener("click", function () {
+      var v = this.getAttribute("data-font");
+      document.documentElement.setAttribute("data-font", v);
+      try { localStorage.setItem("edan_ui_font", v); } catch (e) {}
+      syncEyeUI();
+    });
+  }
+  syncEyeUI();
   pickQuizRound();
   renderQuests();
   calcRep();
